@@ -12,18 +12,18 @@ Percentages mark delivery milestones. Count a phase only when its exit check pas
 
 **Local verification** — Windows amd64, Go 1.27.5, Laravel for Go v0.3.0, Laravel CLI 0.5.5, Node 24.11.1, npm 11.6.2 and Docker Engine 27.5.1. Clean builds passed. PostgreSQL 16 applied three migrations. Both starter tests passed on PostgreSQL and SQLite. Go formatting, module consistency, vet, frontend type checking and lint passed. On memory-constrained Windows machines run builds sequentially with `go build -p 2 .`. Link the first hosted run here after publication.
 
-## 10–20% · Prove the integration path
+## 10–20% · Prove the integration path (verified locally)
 
-- [ ] Write a one-page design decision explaining the single Laravel for Go process, PostgreSQL transaction boundary and conditions that would justify splitting the service.
-- [ ] Draw the trust boundaries for worker, admin, application, database and simulator. Document how a caller could bypass the cap and who controls provider credentials.
-- [ ] Build a test-only simulator with fixed pricing, durable receipts keyed by execution ID, a status lookup, a request counter and controllable failures. Keep its receipts independent of application rollbacks.
+- [x] Record the [integration decision](INTEGRATION.md), PostgreSQL transaction boundary and conditions for splitting the service.
+- [x] Diagram trust boundaries, bypass paths and provider credential ownership.
+- [x] Verify the [test simulator](callcap/tests/simulator/) with fixed pricing, independent durable receipts, lookup, request counts and controlled failures.
 
 **Exit** — Demonstrate success, definitive rejection and a lost response after billing. Repeating an ID produces a single billable effect.
 
-## 20–35% · Establish ownership and delegated access
+## 20–35% · Establish ownership and delegated access (verified locally)
 
-- [ ] Migrate tenants, agents, credential verifiers, grants and admin roles. Seed two tenants, an admin and a reader. Provide disposable demo credentials through local setup.
-- [ ] Implement authentication, validation and policy checks in the existing application conventions. Keep HTTP handlers thin. Test forbidden fields, missing grants, revoked keys and read-only access.
+- [x] Migrate tenants, agents, credential verifiers, grants and admin roles. Seed two tenants, an admin and a reader. Provide [disposable demo credentials](README.md#try-delegated-access) through local setup.
+- [x] Implement authentication, validation and policy checks. [HTTP tests](callcap/tests/feature/access_test.go) cover forbidden fields, missing grants, revoked keys and read-only access.
 
 **Exit** — Run the authorization matrix through HTTP. Assert rejected requests never reach the simulator. Complete D once execution reads exist.
 

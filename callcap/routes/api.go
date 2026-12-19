@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"app/handlers/access"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
@@ -9,6 +10,9 @@ import (
 
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
+	route.Post("/v1/executions", access.Store)
+	route.Get("/v1/admin/grants", access.Index)
+	route.Put("/v1/admin/grants", access.Update)
 }
 
 func version(*web.Request) *web.Response {

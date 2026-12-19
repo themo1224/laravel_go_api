@@ -7,7 +7,9 @@ import (
 	"go.laravel.com/config"
 )
 
-type Services struct{}
+type Services struct {
+	Admit func(context.Context, Admission) error
+}
 
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{}

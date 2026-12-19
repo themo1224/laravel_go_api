@@ -44,6 +44,25 @@ laravel dev
 
 Open [the welcome page](http://127.0.0.1:8000/). Check health at `GET /up` and the installed framework version at `GET /api/version`. Stop the server with Ctrl+C and the disposable database with `docker stop callcap-dev`.
 
+## Try delegated access
+
+After migration, run this once from `callcap/` on a fresh disposable database with `APP_ENV=local`. Save the four randomly generated bearer tokens privately. Only verifiers are stored.
+
+```powershell
+$env:CALLCAP_SEED_DEMO = "1"
+try { go run . db:seed demo } finally { Remove-Item Env:CALLCAP_SEED_DEMO }
+```
+
+Send `Authorization: Bearer <token>`. The admin API uses operator tokens pending browser session integration.
+
+| Route | Access and JSON body |
+|---|---|
+| GET /api/v1/admin/grants | Admin and reader can list agents and their enrich_contact grants across both tenants. |
+| PUT /api/v1/admin/grants | Admin only. Send `{"agent_id":"north-worker","tool":"enrich_contact","granted":false}`. Use true to restore access. |
+| POST /api/v1/executions | North or south worker with a grant. Supply an Idempotency-Key header and `{"tool":"enrich_contact","input":{"contact_id":"demo_42"}}`. |
+
+Valid execution requests return **503 admission_unavailable** until budget reservation is implemented. No provider is connected in the running app. Run `go test -count=1 -run TestAccess ./tests/feature` to exercise the HTTP checks with a test-only simulator.
+
 ## Verify a change
 
 Run from `callcap/` with PostgreSQL running. Framework tests create numbered sibling databases, so use a local role with permission to create databases. Existing SQLite setups can still run scaffold tests with `DATABASE_URL=sqlite:storage/database.sqlite`. Budget concurrency tests will require PostgreSQL.

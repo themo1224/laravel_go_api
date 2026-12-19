@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Go archives / binaries
+go1.*.zip
+*.exe
+
+# Logs / temp
+*.log
+
+# Local planning and editor files
+/founder/
+/pitch/
+/.cursor/
+/.codex/
+.env
+.env.*
+!.env.example
+node_modules/
+*.sqlite*
+callcap/app.exe

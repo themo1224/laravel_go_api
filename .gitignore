@@ -22,3 +22,7 @@ go1.*.zip
 node_modules/
 *.sqlite*
 callcap/app.exe
+callcap/e2e/.tokens.json
+callcap/test-results/
+callcap/playwright-report/
+callcap/blob-report/

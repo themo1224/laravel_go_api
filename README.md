@@ -42,7 +42,7 @@ go run . migrate
 laravel dev
 ```
 
-Open [the welcome page](http://127.0.0.1:8000/). Check health at `GET /up` and the installed framework version at `GET /api/version`. Stop the server with Ctrl+C and the disposable database with `docker stop callcap-dev`.
+Open [the sign-in page](http://127.0.0.1:8000/login). Check health at `GET /up` and the installed framework version at `GET /api/version`. Stop the server with Ctrl+C and the disposable database with `docker stop callcap-dev`.
 
 ## Try delegated access
 
@@ -53,7 +53,7 @@ $env:CALLCAP_SEED_DEMO = "1"
 try { go run . db:seed demo } finally { Remove-Item Env:CALLCAP_SEED_DEMO }
 ```
 
-Send `Authorization: Bearer <token>`. The admin API uses operator tokens pending browser session integration.
+Send `Authorization: Bearer <token>` to the worker and admin JSON APIs. Sign in to the browser admin at `/login` with the admin or reader token.
 
 | Route | Access and JSON body |
 |---|---|
@@ -66,6 +66,18 @@ Send `Authorization: Bearer <token>`. The admin API uses operator tokens pending
 Fresh demo tenants each start with $1. Existing tenants without a limit start at zero. Each simulated success costs 25¢. Use four distinct keys to spend $1. A fifth returns 409. Reusing the same key and input returns the original decision even after a limit change. A changed input returns 409. A 202 leaves funds held pending confirmation. Run `go run . executions:reconcile` to recover stale holds. A missing provider answer keeps the hold.
 
 The demo provider writes independent receipts to `callcap/storage/provider.sqlite`. Run `go run . ledger:check` from `callcap/` to compare held and spent cents with ledger totals. Look up one receipt with `go run . provider:lookup <execution-id>`. The [stuck-hold procedure](RECOVERY.md) covers lookup failures and escalation when proof is unavailable.
+
+### Review a charge in the admin
+
+After seeding, open `/login` and paste the admin or reader token. `/admin` shows period balances, `/admin/grants` shows agent grants, and `/admin/executions` filters the ledger by tenant, outcome and execution ID. Open an execution to see tenant, decision, original price, hold and settlement together. A held execution shows the receipt lookup and the next recovery step. Readers can inspect these pages and cannot change limits or grants. Admins can change a current-month limit or grant; each change records the actor, previous value and new value.
+
+Run the reviewer journey from `callcap/` after `npm run build` and `npx playwright install chromium`:
+
+```powershell
+npm run test:e2e
+```
+
+The journey signs in as admin, lowers a cap, denies a worker call, opens that execution in the ledger, then signs in as reader and confirms policy controls are absent. `npm run test:e2e` rebuilds the database, so use a disposable local database.
 
 ### Reproduce the contention tests
 
@@ -90,6 +102,8 @@ go test -count=1 ./...
 npm run types:check
 npm run check
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ## Product direction

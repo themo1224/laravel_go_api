@@ -6,7 +6,7 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**'],
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'e2e/**', 'playwright.config.ts'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {

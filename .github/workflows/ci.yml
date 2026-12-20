@@ -59,3 +59,37 @@ jobs:
       - run: npm run types:check
       - run: npm run check
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: callcap
+          POSTGRES_PASSWORD: local_only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U callcap"
+          --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: callcap/go.mod
+          cache-dependency-path: callcap/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: callcap/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Initialize clean database
+        run: |
+          cp .env.example .env
+          go run . key:generate
+      - run: npm run test:e2e

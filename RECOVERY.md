@@ -15,11 +15,11 @@ go run . executions:reconcile
 
 `executions:reconcile` claims a bounded batch of stale holds, looks up each receipt and settles a confirmed success or rejection. It retries dispatch only when the original execution ID is still inside the provider deduplication window. The command prints the oldest hold age, lookup failures and one outcome per claimed execution. A scheduled run does the same work every minute.
 
-Readers cannot trigger recovery. Keep recovery on the operator CLI until the admin UI lands.
+Readers cannot trigger recovery. Settlement stays on `executions:reconcile`. The admin execution page looks up the independent receipt and shows the next action; it never releases a hold.
 
 ## Look up the receipt
 
-If a hold remains, look up the execution ID from the 202 response or the `executions` row:
+If a hold remains, open `/admin/executions/{id}` for the receipt status, or look up the execution ID from the 202 response:
 
 ```powershell
 go run . provider:lookup ex_...

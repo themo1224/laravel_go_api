@@ -14,6 +14,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/handlers/sessions"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -55,8 +56,13 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	var operator any
+	if op, ok := sessions.Current(r); ok {
+		operator = op
+	}
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":     config.From(r).App.Name,
+		"status":   r.Session().Get("status"),
+		"operator": operator,
 	}, nil
 }

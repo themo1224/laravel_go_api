@@ -46,11 +46,13 @@ Percentages mark delivery milestones. Count a phase only when its exit check pas
 
 **Exit** — Run C with process restarts and competing reconcilers. Show that a repeated settlement changes neither totals nor the count of terminal events.
 
-## 70–82% · Let a reviewer investigate a charge
+## 70–82% · Let a reviewer investigate a charge (verified locally)
 
-- [ ] Build Inertia React pages for balances, limits, agent grants and execution history. Include permission errors, empty states, accessible labels and keyboard navigation.
-- [ ] Show the original price, hold and final movement together. Give an uncertain execution a visible next action. Audit policy changes.
-- [ ] Add a Playwright journey for a cap change, denied call, ledger lookup and reader restrictions.
+- [x] Build Inertia React pages for balances, limits, agent grants and execution history. Include permission errors, empty states, accessible labels and keyboard navigation.
+- [x] Show the original price, hold and final movement together. Give an uncertain execution a visible next action. Audit policy changes.
+- [x] Add a Playwright journey for a cap change, denied call, ledger lookup and reader restrictions.
+
+**Local verification** — Signed in as admin, opened `ex_TUCICX3KLZQBWBVSI44PJMVDKY` and read tenant `south`, decision `budget_exceeded (denied)`, original price `$0.25` and a zero hold/spent movement without SQL. The Playwright journey changed the south cap, denied a worker call, looked up that execution and confirmed reader policy controls were absent. HTTP tests covered held receipt lookup, reader 403 writes and policy-change audit rows.
 
 **Exit** — Hand a reviewer a request ID. They can identify the tenant, decision and financial effect without SQL or application logs.
 

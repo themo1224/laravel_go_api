@@ -43,7 +43,7 @@ func SeedDemo(ctx context.Context) (map[string]string, error) {
 		if _, err := db.Exec(ctx, "INSERT INTO agent_credentials(agent_id,verifier) VALUES (?,?)", id+"-worker", services.Verifier(keys[id])); err != nil {
 			return nil, err
 		}
-		if err := services.SetGrant(ctx, id+"-worker", true); err != nil {
+		if err := services.SetGrant(ctx, id+"-worker", true, ""); err != nil {
 			return nil, err
 		}
 	}

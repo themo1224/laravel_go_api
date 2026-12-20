@@ -104,7 +104,11 @@ func Limit(r *web.Request) *web.Response {
 	if !decode(r, &input) || input.Limit == nil || *input.Limit < 0 {
 		return failure(422, "invalid_limit")
 	}
-	err := services.From(r).SetLimit(r, r.PathValue("tenant"), *input.Limit)
+	op, err := services.OperatorByToken(r, r.BearerToken())
+	if err != nil {
+		return databaseFailure(err, 401, "invalid_credential")
+	}
+	err = services.From(r).SetLimit(r, r.PathValue("tenant"), *input.Limit, op.ID)
 	if errors.Is(err, services.ErrLimit) {
 		return failure(409, "limit_below_usage")
 	}
@@ -148,7 +152,11 @@ func Update(r *web.Request) *web.Response {
 	if !decode(r, &input) || input.AgentID == "" || input.Tool != services.Tool || input.Granted == nil {
 		return failure(422, "invalid_request")
 	}
-	if err := services.SetGrant(r, input.AgentID, *input.Granted); err != nil {
+	op, err := services.OperatorByToken(r, r.BearerToken())
+	if err != nil {
+		return databaseFailure(err, 401, "invalid_credential")
+	}
+	if err := services.SetGrant(r, input.AgentID, *input.Granted, op.ID); err != nil {
 		return databaseFailure(err, 404, "unknown_agent")
 	}
 	return web.JSON(input)

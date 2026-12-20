@@ -102,7 +102,7 @@ func TestBudgetRace(t *testing.T) {
 	var e services.Execution
 	run(2, func(i int) {
 		if i == 0 {
-			limitErr = s.SetLimit(ctx, race.TenantID, 24)
+			limitErr = s.SetLimit(ctx, race.TenantID, 24, "test")
 		} else {
 			e, callErr = s.Execute(ctx, race)
 		}
@@ -132,7 +132,7 @@ func TestPeriods(t *testing.T) {
 	}
 	a := services.Admission{Agent: services.Agent{TenantID: "north", AgentID: "north-worker", Granted: true}, ContactID: "demo"}
 	for _, limit := range []int64{0, 24} {
-		check(t, s.SetLimit(ctx, "north", limit))
+		check(t, s.SetLimit(ctx, "north", limit, "test"))
 		a.Key = fmt.Sprint(limit)
 		e, err := s.Execute(ctx, a)
 		check(t, err)
@@ -140,7 +140,7 @@ func TestPeriods(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	check(t, s.SetLimit(ctx, "north", 25))
+	check(t, s.SetLimit(ctx, "north", 25, "test"))
 	e, err := s.Execute(ctx, a)
 	check(t, err)
 	if e.Status != "budget_exceeded" || calls != 0 {
@@ -152,7 +152,7 @@ func TestPeriods(t *testing.T) {
 	if hold.Status != "held" || calls != 1 {
 		t.Fatal(hold)
 	}
-	if !errors.Is(s.SetLimit(ctx, "north", 24), services.ErrLimit) {
+	if !errors.Is(s.SetLimit(ctx, "north", 24, "test"), services.ErrLimit) {
 		t.Fatal("reduced below hold")
 	}
 	now = now.Add(time.Second)

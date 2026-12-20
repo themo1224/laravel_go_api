@@ -40,9 +40,13 @@ func (s *Services) balance(ctx context.Context, tenant string) (string, int64, e
 	return month, free, err
 }
 
-func (s *Services) SetLimit(ctx context.Context, tenant string, limit int64) error {
+func (s *Services) SetLimit(ctx context.Context, tenant string, limit int64, actor string) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		month, _, err := s.balance(ctx, tenant)
+		if err != nil {
+			return err
+		}
+		previous, err := db.SelectOne[int64](ctx, "SELECT cap FROM balances WHERE tenant_id=? AND period=?", tenant, month)
 		if err != nil {
 			return err
 		}
@@ -56,8 +60,13 @@ func (s *Services) SetLimit(ctx context.Context, tenant string, limit int64) err
 		if _, err = db.Exec(ctx, "UPDATE tenants SET monthly=? WHERE id=?", limit, tenant); err != nil {
 			return err
 		}
-		_, err = db.Exec(ctx, "UPDATE balances SET cap=? WHERE tenant_id=? AND period=?", limit, tenant, month)
-		return err
+		if _, err = db.Exec(ctx, "UPDATE balances SET cap=? WHERE tenant_id=? AND period=?", limit, tenant, month); err != nil {
+			return err
+		}
+		if previous == limit {
+			return nil
+		}
+		return audit(ctx, actor, "limit", tenant, formatCents(previous), formatCents(limit))
 	})
 }
 

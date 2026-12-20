@@ -12,7 +12,7 @@ import (
 
 func demo(ctx context.Context) error {
 	if os.Getenv("CALLCAP_SEED_DEMO") != "1" {
-		return nil
+		return fmt.Errorf("demo requires CALLCAP_SEED_DEMO=1")
 	}
 	if config.From(ctx).App.Env != "local" {
 		return fmt.Errorf("demo requires APP_ENV=local")

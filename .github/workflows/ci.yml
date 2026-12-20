@@ -45,6 +45,36 @@ jobs:
         env:
           CALLCAP_RACE_DB: postgres://callcap:local_only@127.0.0.1:55432/callcap?sslmode=disable
 
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: callcap
+          POSTGRES_PASSWORD: local_only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U callcap"
+          --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: callcap/go.mod
+          cache-dependency-path: callcap/go.sum
+      - name: Initialize clean database
+        run: |
+          cp .env.example .env
+          go run . key:generate
+          go run . migrate
+      - run: go test -race -count=2 ./...
+        env:
+          CGO_ENABLED: "1"
+          CALLCAP_RACE_DB: postgres://callcap:local_only@127.0.0.1:55432/callcap?sslmode=disable
+
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10

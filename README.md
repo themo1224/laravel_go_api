@@ -2,13 +2,14 @@
 
 Callcap is a **Laravel for Go** project in development for enforcing per-tenant AI tool-call budgets.
 
-[Product requirements](PRD.md) · [0–100% engineering roadmap](PHASES.md) · [Stuck-hold recovery](RECOVERY.md)
+[Product requirements](PRD.md) · [0–100% engineering roadmap](PHASES.md) · [Stuck-hold recovery](RECOVERY.md) · [Benchmark](BENCHMARK.md)
 
 ## Layout
 
 | Path | Role |
 |---|---|
 | [`callcap/`](callcap/) | The app — Laravel for Go (API, budget gate, ledger, Inertia + React admin) |
+| [`compose.yaml`](compose.yaml) | Disposable preview stack with health checks |
 | [CI](.github/workflows/ci.yml) | Backend and frontend verification |
 
 There is no separate PHP Laravel app, no separate Go gateway, and no separate admin SPA. Admin UI lives inside `callcap` (Inertia + React).
@@ -44,6 +45,39 @@ laravel dev
 
 Open [the sign-in page](http://127.0.0.1:8000/login). Check health at `GET /up` and the installed framework version at `GET /api/version`. Stop the server with Ctrl+C and the disposable database with `docker stop callcap-dev`.
 
+## Run with Compose
+
+From the publication root, build and start PostgreSQL, the app and the scheduler. The image builds Go from vendored modules. Migrations run before the app serves traffic. Demo data is not seeded automatically. The stack binds the admin to localhost only. Credentials below are disposable.
+
+```powershell
+docker compose up --build -d
+docker compose run --rm -e CALLCAP_SEED_DEMO=1 app db:seed demo
+```
+
+Save the four printed bearer tokens privately. Open [the sign-in page](http://127.0.0.1:8000/login). Check health at `GET /up`. The scheduler runs `executions:reconcile` every minute. Fault modes stay in tests; the running app always uses the healthy simulator.
+
+Reset only disposable Compose data:
+
+```powershell
+docker compose down -v
+```
+
+That drops the ledger, sessions and independent provider receipts. Do not run it against a retained install.
+
+### Complete F with Compose
+
+After seeding, send 100 distinct authorized north calls at 25¢ against the $1 cap. Four succeed and 96 return `budget_exceeded`. Sign in as admin, open a denied execution and identify the tenant, decision and financial effect without SQL.
+
+```powershell
+$token = "<north-token>"
+Set-Content -Path "$env:TEMP\callcap-f.json" -Value '{"tool":"enrich_contact","input":{"contact_id":"demo_42"}}' -NoNewline
+1..100 | ForEach-Object {
+  curl.exe -s -o NUL -w "%{http_code}`n" -X POST http://127.0.0.1:8000/api/v1/executions `
+    -H "Authorization: Bearer $token" -H "Idempotency-Key: f-$_" -H "Content-Type: application/json" `
+    --data-binary "@$env:TEMP\callcap-f.json"
+}
+```
+
 ## Try delegated access
 
 After migration, run this once from `callcap/` on a fresh disposable database with `APP_ENV=local`. Save the four randomly generated bearer tokens privately. Only verifiers are stored.
@@ -52,6 +86,8 @@ After migration, run this once from `callcap/` on a fresh disposable database wi
 $env:CALLCAP_SEED_DEMO = "1"
 try { go run . db:seed demo } finally { Remove-Item Env:CALLCAP_SEED_DEMO }
 ```
+
+`db:seed demo` fails unless `CALLCAP_SEED_DEMO=1` and `APP_ENV=local`.
 
 Send `Authorization: Bearer <token>` to the worker and admin JSON APIs. Sign in to the browser admin at `/login` with the admin or reader token.
 
@@ -88,7 +124,16 @@ $env:CALLCAP_RACE_DB = "postgres://callcap:local_only@127.0.0.1:55432/callcap?ss
 try { go test -count=20 -v -run TestBudgetRace ./tests/feature } finally { Remove-Item Env:CALLCAP_RACE_DB }
 ```
 
-See the [20-run output](contention.txt). Each run reports tenant ledger totals in cents and cumulative simulator counts for the distinct calls, duplicate calls and cap edit race.
+See the [20-run output](contention.txt). Each run reports tenant ledger totals in cents and cumulative simulator counts for the distinct calls, a second tenant spend, duplicate calls and cap edit race.
+
+### Reproduce the tenant benchmark
+
+```powershell
+$env:CALLCAP_BENCH_DB = "postgres://callcap:local_only@127.0.0.1:55432/callcap?sslmode=disable"
+try { go test -count=1 -v -run TestTenantBenchmark ./tests/feature } finally { Remove-Item Env:CALLCAP_BENCH_DB }
+```
+
+See [BENCHMARK.md](BENCHMARK.md) for hardware, percentiles, lock waits and the busy-tenant serialization cost.
 
 ## Verify a change
 

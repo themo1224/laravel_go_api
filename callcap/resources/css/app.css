@@ -4,6 +4,8 @@
 
 @source not '../../storage';
 
+@source not '../../vendor';
+
 @source inline("sr-only");
 
 @theme {

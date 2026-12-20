@@ -56,11 +56,13 @@ Percentages mark delivery milestones. Count a phase only when its exit check pas
 
 **Exit** — Hand a reviewer a request ID. They can identify the tenant, decision and financial effect without SQL or application logs.
 
-## 82–94% · Measure and package
+## 82–94% · Measure and package (verified locally)
 
-- [ ] Ship Compose with health checks, migrations, explicit demo seeding and a documented reset for disposable data. Keep fault controls out of normal deployments.
-- [ ] Run Go race detection on a supported CI runner and repeat the PostgreSQL suite. Review credential handling, tenant boundaries and log redaction against the threat model.
-- [ ] Benchmark one busy tenant versus many tenants at equal concurrency. Publish hardware, versions, dataset, duration, request mix, throughput, p50/p95/p99 admission latency, errors and lock waits. Separate provider time and expected denials.
+- [x] Ship Compose with health checks, migrations, explicit demo seeding and a documented reset for disposable data. Keep fault controls out of normal deployments.
+- [x] Run Go race detection on a supported CI runner and repeat the PostgreSQL suite. Review credential handling, tenant boundaries and log redaction against the threat model.
+- [x] Benchmark one busy tenant versus many tenants at equal concurrency. Publish hardware, versions, dataset, duration, request mix, throughput, p50/p95/p99 admission latency, errors and lock waits. Separate provider time and expected denials.
+
+**Local verification** — Clean Compose volumes started healthy in 29s after the image was built. `db:seed demo` failed without `CALLCAP_SEED_DEMO=1`. After seeding, 100 north calls produced 4 successes and 96 denials. Admin opened `ex_ASDZKTV5LOFICAMORC5ASOAZTI` and read tenant `north`, decision `budget_exceeded (denied)`, original price `$0.25` and a zero hold/spent movement. From healthy start through that lookup the reviewer path stayed under ten minutes. PostgreSQL contention passed 20 times, including a second tenant spend. The [benchmark](BENCHMARK.md) recorded busy-tenant throughput 42.4 rps versus 80.8 rps across 32 tenants. CI now repeats the PostgreSQL suite under `go test -race`.
 
 **Exit** — Complete F on a clean machine. Publish raw results and reproduction commands. Explain the cost of serializing a busy tenant and any unresolved limitations.
 

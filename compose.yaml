@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: callcap
+      POSTGRES_PASSWORD: local_only
+      POSTGRES_DB: callcap
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U callcap -d callcap"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      pull: false
+    image: callcap:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &app-env
+      APP_NAME: Callcap
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-}
+      APP_URL: http://localhost:8000
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://callcap:local_only@postgres:5432/callcap?sslmode=disable
+      SESSION_DRIVER: database
+      SESSION_ENCRYPT: "true"
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - appstorage:/app/storage
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 25s
+
+  scheduler:
+    image: callcap:local
+    depends_on:
+      app:
+        condition: service_healthy
+    environment: *app-env
+    volumes:
+      - appstorage:/app/storage
+    command: ["schedule:work"]
+
+volumes:
+  pgdata:
+  appstorage:

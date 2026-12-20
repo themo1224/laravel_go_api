@@ -1,102 +1,122 @@
+﻿=== RUN   TestBudgetRace
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (3.93s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.68s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (3.77s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.52s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (3.70s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.40s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (3.76s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.32s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (3.47s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.73s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.91s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.76s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (4.23s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.47s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.69s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.48s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (2.87s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.29s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (2.95s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.51s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.88s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.56s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (2.78s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.60s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.70s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.39s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (2.88s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.55s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (2.78s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.27s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.69s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (3.53s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=7 bills=7
+--- PASS: TestBudgetRace (2.83s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.86s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.72s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=5 bills=5
---- PASS: TestBudgetRace (2.71s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.53s)
 === RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.45s)
-=== RUN   TestBudgetRace
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
-    budget_test.go:73: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
---- PASS: TestBudgetRace (2.31s)
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=100/4/4/96/0/100 cumulative requests=4 bills=4
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=5 bills=5
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/1/1/0/0/25 cumulative requests=6 bills=6
+    budget_test.go:72: executions/reserves/charges/denied/held/spent=1/0/0/1/0/0 cumulative requests=6 bills=6
+--- PASS: TestBudgetRace (2.59s)
 PASS
-ok  	app/tests/feature	53.013s
+ok  	app/tests/feature	62.397s

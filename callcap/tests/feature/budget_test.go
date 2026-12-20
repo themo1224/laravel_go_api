@@ -85,6 +85,13 @@ func TestBudgetRace(t *testing.T) {
 		}
 	})
 	verify(a, "100/4/4/96/0/100", 4)
+	south := create()
+	spent, err := s.Execute(ctx, south)
+	check(t, err)
+	if spent.Status != "succeeded" {
+		t.Fatalf("second tenant blocked: %s", spent.Status)
+	}
+	verify(south, "1/1/1/0/0/25", 5)
 	b := create()
 	run(50, func(i int) {
 		e, err := s.Execute(ctx, b)
@@ -92,7 +99,7 @@ func TestBudgetRace(t *testing.T) {
 			t.Errorf("B: %v %s", err, e.Status)
 		}
 	})
-	verify(b, "1/1/1/0/0/25", 5)
+	verify(b, "1/1/1/0/0/25", 6)
 	b.ContactID = "changed"
 	if _, err := s.Execute(ctx, b); !errors.Is(err, services.ErrConflict) {
 		t.Fatalf("expected conflict: %v", err)
@@ -109,9 +116,9 @@ func TestBudgetRace(t *testing.T) {
 	})
 	check(t, callErr)
 	if limitErr == nil && e.Status == "budget_exceeded" {
-		verify(race, "1/0/0/1/0/0", 5)
+		verify(race, "1/0/0/1/0/0", 6)
 	} else if errors.Is(limitErr, services.ErrLimit) && e.Status == "succeeded" {
-		verify(race, "1/1/1/0/0/25", 6)
+		verify(race, "1/1/1/0/0/25", 7)
 	} else {
 		t.Fatalf("limit race %v %s", limitErr, e.Status)
 	}

@@ -6,14 +6,14 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'e2e/**', 'playwright.config.ts'],
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'e2e/**', 'playwright.config.ts', 'vendor/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'vendor/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({

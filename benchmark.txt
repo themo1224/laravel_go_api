@@ -1,0 +1,42 @@
+{
+  "busy_tenant": {
+    "tenants": 1,
+    "requests": 509,
+    "succeeded": 509,
+    "expected_denials": 0,
+    "errors": 0,
+    "throughput_rps": 42.416666666666664,
+    "admission_p50_ms": 702.9647,
+    "admission_p95_ms": 1407.7661,
+    "admission_p99_ms": 1752.9134,
+    "provider_p50_ms": 11.3509,
+    "provider_p95_ms": 32.2811,
+    "provider_p99_ms": 47.1264,
+    "lock_wait_samples": 85,
+    "lock_wait_max": 8,
+    "lock_wait_mean": 7.552941176470588
+  },
+  "concurrency": 32,
+  "duration": "12s",
+  "go": "go1.27.5",
+  "gomaxprocs": 12,
+  "laravel": "0.3.0",
+  "many_tenants": {
+    "tenants": 32,
+    "requests": 970,
+    "succeeded": 970,
+    "expected_denials": 0,
+    "errors": 0,
+    "throughput_rps": 80.83333333333333,
+    "admission_p50_ms": 304.7838,
+    "admission_p95_ms": 1118.1719,
+    "admission_p99_ms": 1551.8996,
+    "provider_p50_ms": 255.6985,
+    "provider_p95_ms": 1058.081,
+    "provider_p99_ms": 1481.2905,
+    "lock_wait_samples": 249,
+    "lock_wait_max": 0,
+    "lock_wait_mean": 0
+  },
+  "price_cents": 25
+}

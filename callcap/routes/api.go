@@ -11,6 +11,8 @@ import (
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
 	route.Post("/v1/executions", access.Store)
+	route.Get("/v1/executions/{id}", access.Show)
+	route.Put("/v1/admin/tenants/{tenant}/limit", access.Limit)
 	route.Get("/v1/admin/grants", access.Index)
 	route.Put("/v1/admin/grants", access.Update)
 }

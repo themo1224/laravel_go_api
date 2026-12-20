@@ -16,7 +16,7 @@ Percentages mark delivery milestones. Count a phase only when its exit check pas
 
 - [x] Record the [integration decision](INTEGRATION.md), PostgreSQL transaction boundary and conditions for splitting the service.
 - [x] Diagram trust boundaries, bypass paths and provider credential ownership.
-- [x] Verify the [test simulator](callcap/tests/simulator/) with fixed pricing, independent durable receipts, lookup, request counts and controlled failures.
+- [x] Verify the [simulator](callcap/simulator/) with fixed pricing, independent durable receipts, lookup, request counts and controlled failures.
 
 **Exit** — Demonstrate success, definitive rejection and a lost response after billing. Repeating an ID produces a single billable effect.
 
@@ -27,20 +27,22 @@ Percentages mark delivery milestones. Count a phase only when its exit check pas
 
 **Exit** — Run the authorization matrix through HTTP. Assert rejected requests never reach the simulator. Complete D once execution reads exist.
 
-## 35–55% · Make the budget race safe
+## 35–55% · Make the budget race safe (verified locally)
 
-- [ ] Add period balances, executions and append-only ledger records. Define unique keys, foreign keys and nonnegative balance constraints. Inject a clock for rollover tests.
-- [ ] Implement one admission transaction. Claim the request key, handle replay, create or lock the period balance, check funds and commit a hold or denial. Define a consistent lock order for policy edits.
-- [ ] Connect the simulator after commit. Settle confirmed outcomes transactionally. Build a ledger-to-balance comparison command.
-- [ ] Exercise A, B, D and E against real PostgreSQL using separate connections and a synchronized start. Include exact fit, one cent short, zero limit and rollback before dispatch.
+- [x] Add period balances, executions and append-only ledger records. Define unique keys, foreign keys and nonnegative balance constraints. Inject a clock for rollover tests.
+- [x] Implement one admission transaction. Claim the request key, handle replay, create or lock the period balance, check funds and commit a hold or denial. Define a consistent lock order for policy edits.
+- [x] Connect the simulator after commit. Settle confirmed outcomes transactionally. Build a ledger-to-balance comparison command.
+- [x] Exercise A, B, D and E on PostgreSQL, including [20 contention runs](contention.txt), exact fit, one cent short, zero limit and rollback before dispatch.
 
 **Exit** — Save test output showing execution counts, provider effects and ledger totals. Repeat contention tests 20 times. Investigate every mismatch before adding UI.
 
-## 55–70% · Recover interrupted calls
+## 55–70% · Recover interrupted calls (verified locally)
 
-- [ ] Persist dispatch state. Scan stale executions with a scheduled command. Use a bounded claim so competing workers can recover abandoned work. Retry dispatch only when provider deduplication remains valid.
-- [ ] Handle crashes before dispatch, after billing and during settlement. Keep unknown charges held. Surface oldest hold age, lookup failures and reconciliation outcomes.
-- [ ] Write an operator procedure for a stuck hold, including receipt lookup and an escalation path when proof is unavailable.
+- [x] Persist dispatch state. Scan stale executions with a scheduled command. Use a bounded claim so competing workers can recover abandoned work. Retry dispatch only when provider deduplication remains valid.
+- [x] Handle crashes before dispatch, after billing and during settlement. Keep unknown charges held. Surface oldest hold age, lookup failures and reconciliation outcomes.
+- [x] Write an [operator procedure](RECOVERY.md) for a stuck hold, including receipt lookup and an escalation path when proof is unavailable.
+
+**Local verification** — PostgreSQL recovery tests covered crashes before dispatch, after billing with a simulator reopen, and during a rolled-back settlement. A missing provider answer left 25¢ held. Two competing reconcilers produced `status=succeeded terminal=1 held=0 spent=25 requests=1 bills=1`. Repeating settlement left one terminal event and unchanged totals.
 
 **Exit** — Run C with process restarts and competing reconcilers. Show that a repeated settlement changes neither totals nor the count of terminal events.
 

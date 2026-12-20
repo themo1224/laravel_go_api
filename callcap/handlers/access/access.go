@@ -44,17 +44,74 @@ func Store(r *web.Request) *web.Response {
 	}
 	var body execution
 	key := strings.TrimSpace(r.Header.Get("Idempotency-Key"))
-	if key == "" || !decode(r, &body) || body.Tool != services.Tool || strings.TrimSpace(body.Input.ContactID) == "" {
+	if key == "" || len(key) > 255 || !decode(r, &body) || body.Tool != services.Tool || strings.TrimSpace(body.Input.ContactID) == "" {
 		return failure(422, "invalid_request")
 	}
 	if !agent.Granted {
 		return failure(403, "missing_grant")
 	}
-	admit := services.From(r).Admit
-	if admit == nil || admit(r, services.Admission{Agent: agent, Key: key, ContactID: strings.TrimSpace(body.Input.ContactID)}) != nil {
+	e, err := services.From(r).Execute(r, services.Admission{Agent: agent, Key: key, ContactID: strings.TrimSpace(body.Input.ContactID)})
+	if errors.Is(err, services.ErrConflict) {
+		return failure(409, "key_conflict")
+	}
+	if err != nil {
 		return failure(503, "admission_unavailable")
 	}
-	return web.JSON(map[string]string{"status": "accepted"}).WithStatus(202)
+	return outcome(e)
+}
+
+func outcome(e services.Execution) *web.Response {
+	data := map[string]any{"id": e.ID, "status": e.Status}
+	switch e.Status {
+	case "succeeded":
+		data["charged_cents"] = e.Price
+		data["result"] = map[string]string{"segment": "demo"}
+		return web.JSON(data)
+	case "held":
+		return web.JSON(data).WithStatus(202)
+	default:
+		data["reason"] = e.Status
+		data["request_id"] = rand.Text()
+		if e.Status == "budget_exceeded" {
+			return web.JSON(data).WithStatus(409)
+		}
+		return web.JSON(data).WithStatus(502)
+	}
+}
+
+func Show(r *web.Request) *web.Response {
+	agent, err := services.Authenticate(r, r.BearerToken())
+	if err != nil {
+		return databaseFailure(err, 401, "invalid_credential")
+	}
+	if !agent.Granted {
+		return failure(403, "missing_grant")
+	}
+	e, err := services.Read(r, agent, r.PathValue("id"))
+	if err != nil {
+		return databaseFailure(err, 404, "unknown_execution")
+	}
+	return outcome(e)
+}
+
+func Limit(r *web.Request) *web.Response {
+	if denied := operator(r, true); denied != nil {
+		return denied
+	}
+	var input struct {
+		Limit *int64 `json:"limit_cents"`
+	}
+	if !decode(r, &input) || input.Limit == nil || *input.Limit < 0 {
+		return failure(422, "invalid_limit")
+	}
+	err := services.From(r).SetLimit(r, r.PathValue("tenant"), *input.Limit)
+	if errors.Is(err, services.ErrLimit) {
+		return failure(409, "limit_below_usage")
+	}
+	if err != nil {
+		return databaseFailure(err, 404, "unknown_tenant")
+	}
+	return web.JSON(input)
 }
 
 func operator(r *web.Request, write bool) *web.Response {

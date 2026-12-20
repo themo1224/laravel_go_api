@@ -42,6 +42,8 @@ jobs:
           go run . key:generate
           go run . migrate
       - run: go test -count=1 ./...
+        env:
+          CALLCAP_RACE_DB: postgres://callcap:local_only@127.0.0.1:55432/callcap?sslmode=disable
 
   frontend:
     runs-on: ubuntu-latest

@@ -2,7 +2,7 @@
 
 Callcap is a **Laravel for Go** project in development for enforcing per-tenant AI tool-call budgets.
 
-[Product requirements](PRD.md) · [0–100% engineering roadmap](PHASES.md)
+[Product requirements](PRD.md) · [0–100% engineering roadmap](PHASES.md) · [Stuck-hold recovery](RECOVERY.md)
 
 ## Layout
 
@@ -60,12 +60,27 @@ Send `Authorization: Bearer <token>`. The admin API uses operator tokens pending
 | GET /api/v1/admin/grants | Admin and reader can list agents and their enrich_contact grants across both tenants. |
 | PUT /api/v1/admin/grants | Admin only. Send `{"agent_id":"north-worker","tool":"enrich_contact","granted":false}`. Use true to restore access. |
 | POST /api/v1/executions | North or south worker with a grant. Supply an Idempotency-Key header and `{"tool":"enrich_contact","input":{"contact_id":"demo_42"}}`. |
+| GET /api/v1/executions/{id} | The issuing worker must still have a valid key and grant. |
+| PUT /api/v1/admin/tenants/{tenant}/limit | Admin only. Send `{"limit_cents":100}` for north or south. The new limit applies this UTC month and carries forward. |
 
-Valid execution requests return **503 admission_unavailable** until budget reservation is implemented. No provider is connected in the running app. Run `go test -count=1 -run TestAccess ./tests/feature` to exercise the HTTP checks with a test-only simulator.
+Fresh demo tenants each start with $1. Existing tenants without a limit start at zero. Each simulated success costs 25¢. Use four distinct keys to spend $1. A fifth returns 409. Reusing the same key and input returns the original decision even after a limit change. A changed input returns 409. A 202 leaves funds held pending confirmation. Run `go run . executions:reconcile` to recover stale holds. A missing provider answer keeps the hold.
+
+The demo provider writes independent receipts to `callcap/storage/provider.sqlite`. Run `go run . ledger:check` from `callcap/` to compare held and spent cents with ledger totals. Look up one receipt with `go run . provider:lookup <execution-id>`. The [stuck-hold procedure](RECOVERY.md) covers lookup failures and escalation when proof is unavailable.
+
+### Reproduce the contention tests
+
+Use a **disposable migrated PostgreSQL database**. This opt-in test commits synthetic tenants and ledger rows directly to the specified database so concurrent transactions can see each other. Run from `callcap/` with the local container above.
+
+```powershell
+$env:CALLCAP_RACE_DB = "postgres://callcap:local_only@127.0.0.1:55432/callcap?sslmode=disable"
+try { go test -count=20 -v -run TestBudgetRace ./tests/feature } finally { Remove-Item Env:CALLCAP_RACE_DB }
+```
+
+See the [20-run output](contention.txt). Each run reports tenant ledger totals in cents and cumulative simulator counts for the distinct calls, duplicate calls and cap edit race.
 
 ## Verify a change
 
-Run from `callcap/` with PostgreSQL running. Framework tests create numbered sibling databases, so use a local role with permission to create databases. Existing SQLite setups can still run scaffold tests with `DATABASE_URL=sqlite:storage/database.sqlite`. Budget concurrency tests will require PostgreSQL.
+Run from `callcap/` with PostgreSQL running. Framework tests create numbered sibling databases, so use a local role with permission to create databases. SQLite can run the non-PostgreSQL tests with `DATABASE_URL=sqlite:storage/database.sqlite`.
 
 ```bash
 go run . route:list

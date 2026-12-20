@@ -3,9 +3,8 @@ package feature_test
 import (
 	"app/database/seeders"
 	"app/services"
+	"app/simulator"
 	"app/tests"
-	"app/tests/simulator"
-	"context"
 	"go.laravel.com/db"
 	"path/filepath"
 	"testing"
@@ -23,18 +22,14 @@ func TestAccess(t *testing.T) {
 	body := map[string]any{"tool": "enrich_contact", "input": map[string]string{"contact_id": "demo_42"}}
 	change := map[string]any{"tool": "enrich_contact", "agent_id": "north-worker", "granted": false}
 	worker := c.WithToken(keys["north"]).WithHeader("Idempotency-Key", "request")
-	worker.PostJSON(path, body).AssertStatus(503).AssertJSON(map[string]string{"reason": "admission_unavailable"})
 
 	p, err := simulator.Open(filepath.Join(t.TempDir(), "provider.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	var admitted services.Admission
-	services.From(ctx).Admit = func(_ context.Context, a services.Admission) error {
-		admitted = a
-		_, err := p.Execute(a.AgentID, simulator.Success)
-		return err
+	services.From(ctx).Dispatch = func(id string) (simulator.Receipt, error) {
+		return p.Execute(id, simulator.Success)
 	}
 	admin := c.WithToken(keys["admin"])
 	reader := c.WithToken(keys["reader"])
@@ -64,10 +59,23 @@ func TestAccess(t *testing.T) {
 	if n, _, err := p.Counts(); err != nil || n != 0 {
 		t.Fatalf("rejected dispatches=%d err=%v", n, err)
 	}
-	worker.PostJSON(path, body).AssertStatus(202)
-	if admitted.TenantID != "north" || admitted.AgentID != "north-worker" || admitted.Key != "request" || admitted.ContactID != "demo_42" {
-		t.Fatalf("unexpected admission %+v", admitted)
+	const limit = "/api/v1/admin/tenants/north/limit"
+	reader.PutJSON(limit, map[string]int{"limit_cents": 0}).AssertStatus(403)
+	admin.PutJSON(limit, map[string]int{"limit_cents": 25}).AssertOK()
+	worker.PostJSON(path, body).AssertOK()
+	worker.PostJSON(path, body).AssertOK()
+	id, err := db.SelectOne[string](ctx, "SELECT id FROM executions WHERE tenant_id='north' AND agent_id='north-worker'")
+	if err != nil {
+		t.Fatal(err)
 	}
+	worker.GetJSON(path + "/" + id).AssertOK()
+	admin.PutJSON(limit, map[string]int{"limit_cents": 24}).AssertStatus(409)
+	if _, err := db.Exec(ctx, "UPDATE agent_credentials SET revoked=(agent_id='north-worker')"); err != nil {
+		t.Fatal(err)
+	}
+	c.WithToken(keys["south"]).GetJSON(path + "/" + id).AssertStatus(404)
+	worker.GetJSON(path + "/" + id).AssertStatus(401)
+	worker.PostJSON(path, body).AssertStatus(401)
 	if n, _, err := p.Counts(); err != nil || n != 1 {
 		t.Fatalf("dispatches=%d err=%v", n, err)
 	}

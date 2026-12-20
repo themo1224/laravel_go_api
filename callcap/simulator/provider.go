@@ -1,4 +1,4 @@
-// Package simulator models enrich_contact for integration tests only.
+// Package simulator models the fixed-price demo provider.
 package simulator
 
 import (

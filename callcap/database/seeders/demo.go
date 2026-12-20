@@ -34,7 +34,7 @@ func SeedDemo(ctx context.Context) (map[string]string, error) {
 		keys[name] = rand.Text()
 	}
 	for _, id := range []string{"north", "south"} {
-		if _, err := db.Exec(ctx, "INSERT INTO tenants(id,name) VALUES (?,?)", id, id); err != nil {
+		if _, err := db.Exec(ctx, "INSERT INTO tenants(id,name,monthly) VALUES (?,?,100)", id, id); err != nil {
 			return nil, err
 		}
 		if _, err := db.Exec(ctx, "INSERT INTO agents(id,tenant_id) VALUES (?,?)", id+"-worker", id); err != nil {

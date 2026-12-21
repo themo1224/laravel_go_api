@@ -19,6 +19,8 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
 import { PolicyAudit } from '@/components/policy-audit'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 
 export function Grants() {
   const queryClient = useQueryClient()
@@ -57,11 +59,9 @@ export function Grants() {
       <PageHeader />
       <Main>
         <div className='mb-4'>
-          <h1 className='text-2xl font-bold tracking-tight'>Agent grants</h1>
-          <p className='text-muted-foreground'>
-            Each worker needs an enrich_contact grant before Callcap admits a
-            paid call.
-          </p>
+          <p className='mb-1 text-sm font-medium text-primary'>ACCESS CONTROL</p>
+          <h1 className='text-3xl font-semibold tracking-tight'>Agent access</h1>
+          <p className='mt-2 text-muted-foreground'>Choose which agents can make paid calls with the enrich_contact tool.</p>
         </div>
         {grants.isLoading ? (
           <p className='text-sm text-muted-foreground'>Loading grants…</p>
@@ -74,13 +74,13 @@ export function Grants() {
             No agents are registered yet.
           </p>
         ) : (
-          <Table>
+          <Card className='gap-0'><CardHeader className='pb-3'><CardTitle>Paid tool access</CardTitle><CardDescription>{grants.data.filter((agent) => agent.granted).length} of {grants.data.length} agents currently enabled</CardDescription></CardHeader><CardContent className='px-0 sm:px-6'><Table>
             <caption className='sr-only'>Agent tool grants</caption>
             <TableHeader>
               <TableRow>
                 <TableHead>Agent</TableHead>
                 <TableHead>Tenant</TableHead>
-                <TableHead>enrich_contact</TableHead>
+                <TableHead>Access</TableHead>
                 {canEdit && <TableHead>Change grant</TableHead>}
               </TableRow>
             </TableHeader>
@@ -89,7 +89,7 @@ export function Grants() {
                 <TableRow key={agent.agent_id}>
                   <TableCell>{agent.agent_id}</TableCell>
                   <TableCell>{agent.tenant_id}</TableCell>
-                  <TableCell>{agent.granted ? 'Granted' : 'Revoked'}</TableCell>
+                  <TableCell><Badge variant={agent.granted ? 'secondary' : 'outline'} className={agent.granted ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : ''}>{agent.granted ? 'Enabled' : 'Revoked'}</Badge></TableCell>
                   {canEdit && (
                     <TableCell>
                       <Button
@@ -104,7 +104,7 @@ export function Grants() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </Table></CardContent></Card>
         )}
         {balances.data && !canEdit && (
           <p className='mt-3 text-sm text-muted-foreground'>

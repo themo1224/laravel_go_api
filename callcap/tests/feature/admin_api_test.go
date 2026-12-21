@@ -1,8 +1,10 @@
 package feature_test
 
 import (
+	"fmt"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"app/database/seeders"
 	"app/services"
@@ -39,6 +41,26 @@ func TestAdminAPI(t *testing.T) {
 
 	admin.GetJSON("/api/v1/admin/balances").AssertOK().AssertJSONPath("can_edit", true)
 	reader.GetJSON("/api/v1/admin/balances").AssertOK().AssertJSONPath("can_edit", false)
+	admin.GetJSON("/api/v1/admin/overview?period=invalid").AssertStatus(422)
+	worker.WithHeader("Idempotency-Key", "overview-spent").PostJSON("/api/v1/executions", body).AssertOK()
+	spentID, err := db.SelectOne[string](ctx, "SELECT id FROM executions WHERE request_key='overview-spent'")
+	if err != nil {
+		t.Fatal(err)
+	}
+	chargeAt, err := db.SelectOne[time.Time](ctx, "SELECT created_at FROM ledger WHERE execution_id=? AND event='charge'", spentID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	period := chargeAt.UTC().Format("2006-01")
+	dayIndex := chargeAt.UTC().Day() - 1
+	admin.GetJSON("/api/v1/admin/overview?period="+period).
+		AssertOK().
+		AssertJSONPath("period", period).
+		AssertJSONPath("can_edit_limits", true).
+		AssertJSONPath("balances.0.spent", 25).
+		AssertJSONPath(fmt.Sprintf("daily_spend.%d.date", dayIndex), chargeAt.UTC().Format("2006-01-02")).
+		AssertJSONPath(fmt.Sprintf("daily_spend.%d.spent_cents", dayIndex), 25)
+	reader.GetJSON("/api/v1/admin/overview?period="+period).AssertOK().AssertJSONPath("can_edit_limits", false)
 	reader.PutJSON("/api/v1/admin/tenants/south/limit", map[string]int{"limit_cents": 0}).AssertStatus(403)
 
 	admin.PutJSON("/api/v1/admin/tenants/south/limit", map[string]int{"limit_cents": 0}).AssertOK()

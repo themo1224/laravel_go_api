@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strconv"
 	"time"
@@ -26,6 +27,18 @@ type PolicyChange struct {
 	Previous  string    `json:"previous"`
 	Next      string    `json:"next"`
 	CreatedAt time.Time `json:"created_at"`
+}
+
+type DailySpend struct {
+	Date  string `json:"date"`
+	Spent int64  `json:"spent_cents"`
+}
+
+type Overview struct {
+	Period     string       `json:"period"`
+	Periods    []string     `json:"periods"`
+	Balances   []Balance    `json:"balances"`
+	DailySpend []DailySpend `json:"daily_spend"`
 }
 
 type ExecutionRow struct {
@@ -103,6 +116,67 @@ FROM balances ORDER BY tenant_id, period DESC`)
 		return rows[i].Period > rows[j].Period
 	})
 	return rows, nil
+}
+
+func (s *Services) Overview(ctx context.Context, period string) (Overview, error) {
+	currentPeriod := s.Now().UTC().Format("2006-01")
+	if period == "" {
+		period = currentPeriod
+	}
+
+	start, err := time.Parse("2006-01", period)
+	if err != nil || start.UTC().Format("2006-01") != period {
+		return Overview{}, errors.New("invalid period")
+	}
+
+	balances, err := s.Balances(ctx)
+	if err != nil {
+		return Overview{}, err
+	}
+	selected := make([]Balance, 0, len(balances))
+	for _, balance := range balances {
+		if balance.Period == period {
+			selected = append(selected, balance)
+		}
+	}
+
+	periods, err := db.Select[string](ctx, "SELECT DISTINCT period FROM balances ORDER BY period DESC")
+	if err != nil {
+		return Overview{}, err
+	}
+	hasCurrent := false
+	for _, candidate := range periods {
+		if candidate == currentPeriod {
+			hasCurrent = true
+			break
+		}
+	}
+	if !hasCurrent {
+		periods = append([]string{currentPeriod}, periods...)
+	}
+
+	rows, err := db.Select[struct {
+		CreatedAt  time.Time
+		SpentDelta int64
+	}](ctx, `SELECT ledger.created_at, ledger.spent_delta
+FROM ledger JOIN executions ON executions.id=ledger.execution_id
+WHERE executions.period=? AND ledger.spent_delta>0
+ORDER BY ledger.created_at`, period)
+	if err != nil {
+		return Overview{}, err
+	}
+	daily := make(map[string]int64)
+	for _, row := range rows {
+		daily[row.CreatedAt.UTC().Format("2006-01-02")] += row.SpentDelta
+	}
+	lastDay := start.AddDate(0, 1, 0).Add(-24 * time.Hour).Day()
+	trend := make([]DailySpend, 0, lastDay)
+	for day := 1; day <= lastDay; day++ {
+		date := start.AddDate(0, 0, day-1).Format("2006-01-02")
+		trend = append(trend, DailySpend{Date: date, Spent: daily[date]})
+	}
+
+	return Overview{Period: period, Periods: periods, Balances: selected, DailySpend: trend}, nil
 }
 
 func PolicyChanges(ctx context.Context) ([]PolicyChange, error) {

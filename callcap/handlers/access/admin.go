@@ -71,6 +71,44 @@ func Balances(r *web.Request) *web.Response {
 	})
 }
 
+func Overview(r *web.Request) *web.Response {
+	if denied := operator(r, false); denied != nil {
+		return denied
+	}
+	var filters struct {
+		Period string `json:"period"`
+	}
+	if err := r.QueryInto(&filters); err != nil {
+		return failure(422, "invalid_request")
+	}
+	service := services.From(r)
+	overview, err := service.Overview(r, strings.TrimSpace(filters.Period))
+	if err != nil {
+		return failure(422, "invalid_period")
+	}
+	op, err := services.OperatorByToken(r, r.BearerToken())
+	if err != nil {
+		return databaseFailure(err, 401, "invalid_credential")
+	}
+	changes, err := services.PolicyChanges(r)
+	if err != nil {
+		return failure(503, "access_unavailable")
+	}
+	if len(changes) > 4 {
+		changes = changes[:4]
+	}
+	currentPeriod := service.Now().UTC().Format("2006-01")
+	return web.JSON(map[string]any{
+		"period":          overview.Period,
+		"periods":         overview.Periods,
+		"balances":        overview.Balances,
+		"daily_spend":     overview.DailySpend,
+		"changes":         changes,
+		"can_edit":        op.Role == "admin",
+		"can_edit_limits": op.Role == "admin" && overview.Period == currentPeriod,
+	})
+}
+
 type executionFilters struct {
 	Tenant string `json:"tenant"`
 	Status string `json:"status"`

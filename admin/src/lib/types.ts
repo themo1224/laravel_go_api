@@ -57,6 +57,18 @@ export type BalancesResponse = {
   can_edit: boolean
 }
 
+export type DailySpend = { date: string; spent_cents: number }
+
+export type OverviewResponse = {
+  period: string
+  periods: string[]
+  balances: Balance[]
+  daily_spend: DailySpend[]
+  changes: PolicyChange[]
+  can_edit: boolean
+  can_edit_limits: boolean
+}
+
 export type ExecutionPage = {
   data: ExecutionRow[]
   current_page: number

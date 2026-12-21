@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/table'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 
 const route = getRouteApi('/_authenticated/executions/')
 
@@ -48,12 +50,9 @@ export function Executions() {
       <PageHeader />
       <Main>
         <div className='mb-4'>
-          <h1 className='text-2xl font-bold tracking-tight'>
-            Execution history
-          </h1>
-          <p className='text-muted-foreground'>
-            Filter the ledger by tenant, outcome, or execution ID.
-          </p>
+          <p className='mb-1 text-sm font-medium text-primary'>ACTIVITY</p>
+          <h1 className='text-3xl font-semibold tracking-tight'>Executions</h1>
+          <p className='mt-2 text-muted-foreground'>Review paid call decisions, outcomes, and charges.</p>
         </div>
         <form
           className='mb-6 grid gap-3 md:grid-cols-4'
@@ -109,7 +108,7 @@ export function Executions() {
             <Input id='id' name='id' defaultValue={search.id} />
           </div>
           <div className='flex items-end'>
-            <Button type='submit'>Filter ledger</Button>
+            <Button type='submit'>Apply filters</Button>
           </div>
         </form>
         {executions.isLoading ? (
@@ -123,7 +122,7 @@ export function Executions() {
             No executions match these filters.
           </p>
         ) : (
-          <Table>
+          <Card className='gap-0'><CardHeader className='pb-3'><CardTitle>Execution ledger</CardTitle><CardDescription>{executions.data.total} matching records</CardDescription></CardHeader><CardContent className='px-0 sm:px-6'><Table>
             <caption className='sr-only'>Paginated execution ledger</caption>
             <TableHeader>
               <TableRow>
@@ -149,13 +148,13 @@ export function Executions() {
                   </TableCell>
                   <TableCell>{row.tenant_id}</TableCell>
                   <TableCell>{row.agent_id}</TableCell>
-                  <TableCell>{row.status}</TableCell>
+                  <TableCell><StatusBadge status={row.status} /></TableCell>
                   <TableCell>{money(row.price)}</TableCell>
                   <TableCell>{utc(row.created_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </Table></CardContent></Card>
         )}
         {executions.data && executions.data.last_page > 1 && (
           <div className='mt-4 flex gap-2'>
@@ -192,4 +191,10 @@ export function Executions() {
       </Main>
     </>
   )
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const tone = status === 'succeeded' ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : status === 'held' ? 'border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : ''
+  const label = status.replace(/_/g, ' ')
+  return <Badge variant={status === 'rejected' || status === 'budget_exceeded' ? 'destructive' : 'outline'} className={`capitalize ${tone}`}>{label}</Badge>
 }

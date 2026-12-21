@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/table'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 
 const route = getRouteApi('/_authenticated/executions/$id')
 
@@ -50,11 +52,8 @@ function ExecutionDetailView({ data }: { data: ExecutionShow }) {
   const execution = data.execution
   return (
     <div className='space-y-6'>
-      <h1 className='text-2xl font-bold tracking-tight'>{execution.id}</h1>
-      <section aria-labelledby='decision' className='rounded-xl border p-5'>
-        <h2 id='decision' className='sr-only'>
-          Decision
-        </h2>
+      <div className='flex flex-wrap items-center gap-3'><Badge variant={execution.status === 'succeeded' ? 'secondary' : execution.status === 'held' ? 'outline' : 'destructive'} className='capitalize'>{execution.status.replace(/_/g, ' ')}</Badge><h1 className='break-all text-2xl font-semibold tracking-tight'>{execution.id}</h1></div>
+      <Card><CardHeader><CardTitle>Decision details</CardTitle><CardDescription>{execution.reason.replace(/_/g, ' ')}</CardDescription></CardHeader><CardContent>
         <dl className='grid grid-cols-[8rem_1fr] gap-y-2 text-sm'>
           <dt className='text-muted-foreground'>Tenant</dt>
           <dd>{execution.tenant_id}</dd>
@@ -67,17 +66,12 @@ function ExecutionDetailView({ data }: { data: ExecutionShow }) {
           <dt className='text-muted-foreground'>When (UTC)</dt>
           <dd>{utc(execution.created_at)}</dd>
           <dt className='text-muted-foreground'>Decision</dt>
-          <dd>
-            {execution.status} ({execution.reason})
-          </dd>
+          <dd className='capitalize'>{execution.status.replace(/_/g, ' ')} · {execution.reason.replace(/_/g, ' ')}</dd>
           <dt className='text-muted-foreground'>Original price</dt>
           <dd>{money(execution.price)}</dd>
         </dl>
-      </section>
-      <section aria-labelledby='movements' className='rounded-xl border p-5'>
-        <h2 id='movements' className='mb-3 text-lg font-medium'>
-          Hold and settlement
-        </h2>
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle>Hold and settlement</CardTitle><CardDescription>Ledger movements recorded for this execution</CardDescription></CardHeader><CardContent>
         {execution.ledger.length === 0 ? (
           <p className='text-sm text-muted-foreground'>
             No ledger movements were recorded for this execution.
@@ -99,15 +93,15 @@ function ExecutionDetailView({ data }: { data: ExecutionShow }) {
               {execution.ledger.map((row) => (
                 <TableRow key={row.event}>
                   <TableCell>{row.event}</TableCell>
-                  <TableCell>{row.held_delta}</TableCell>
-                  <TableCell>{row.spent_delta}</TableCell>
+                  <TableCell>{money(row.held_delta)}</TableCell>
+                  <TableCell>{money(row.spent_delta)}</TableCell>
                   <TableCell>{utc(row.created_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
-      </section>
+      </CardContent></Card>
       {execution.status === 'held' && (
         <section
           aria-labelledby='next-action'

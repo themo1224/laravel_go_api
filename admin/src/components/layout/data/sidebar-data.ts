@@ -11,15 +11,15 @@ import { type SidebarData } from '../types'
 export const sidebarData: SidebarData = {
   navGroups: [
     {
-      title: 'Callcap',
+      title: 'WORKSPACE',
       items: [
         {
-          title: 'Balances',
+          title: 'Spend overview',
           url: '/',
           icon: LayoutDashboard,
         },
         {
-          title: 'Grants',
+          title: 'Agent access',
           url: '/grants',
           icon: KeyRound,
         },

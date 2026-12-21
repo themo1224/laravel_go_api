@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: callcap/go.sum
       - name: Check formatting
         run: |
-          git ls-files -z '*.go' | xargs -0 gofmt -l > "$RUNNER_TEMP/unformatted"
+          git ls-files -z '*.go' ':!:vendor/**' | xargs -0 gofmt -l > "$RUNNER_TEMP/unformatted"
           cat "$RUNNER_TEMP/unformatted"
           test ! -s "$RUNNER_TEMP/unformatted"
       - run: go mod tidy -diff

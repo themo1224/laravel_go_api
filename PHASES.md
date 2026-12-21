@@ -1,6 +1,8 @@
 # Callcap | From scaffold to public release
 
-[Product requirements and acceptance cases A–F](PRD.md) · [Local setup](README.md)
+[Product requirements and acceptance cases A–F](PRD.md) · [Local setup](README.md) · [Admin SPA phases](ADMIN_PHASES.md)
+
+The current browser admin is the SPA in [`admin/`](admin/). The 70–82% notes below record the earlier Inertia reviewer UI.
 
 Percentages mark delivery milestones. Count a phase only when its exit check passes. The starting point is a Go 1.27 scaffold pinned to `go.laravel.com v0.3.0`, a version route and starter tests. Product features below are planned.
 
@@ -68,7 +70,7 @@ Percentages mark delivery milestones. Count a phase only when its exit check pas
 
 ## 94–100% · Publish the evidence
 
-- [ ] Replace the starter introduction with the problem, architecture diagram, quickstart, example request and links to tests, design decisions, benchmark and recovery guide.
+- [x] Replace the starter introduction with the problem, architecture diagram, quickstart, example request and links to tests, design decisions, benchmark and recovery guide.
 - [ ] Record a 90-second demo. Show the $1 cap, run 100 calls, inspect a denial, replay a success and reconcile a lost response. Keep the simulator label visible.
 - [ ] Review licensing and public files, rerun A–F on the release commit and tag the verified preview. Link the exact commit from the case study.
 

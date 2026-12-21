@@ -1,14 +1,6 @@
-FROM node:24-alpine AS frontend
-WORKDIR /src
-COPY callcap/package.json callcap/package-lock.json ./
-RUN npm ci
-COPY callcap/ ./
-RUN npm run build
-
 FROM golang:1.27-alpine AS build
 WORKDIR /src
 COPY callcap/ ./
-COPY --from=frontend /src/public/build ./public/build
 RUN CGO_ENABLED=0 GOPROXY=off go build -mod=vendor -o app .
 
 FROM alpine:3.21

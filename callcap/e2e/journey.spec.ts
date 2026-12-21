@@ -8,16 +8,15 @@ const tokens = JSON.parse(readFileSync(new URL('./.tokens.json', import.meta.url
 };
 
 test('admin cap change, denied call, ledger lookup, and reader restrictions', async ({ page, request }) => {
-    await page.goto('/login');
-    await page.getByLabel('Operator token').fill(tokens.admin);
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.goto('/sign-in');
+    await page.getByRole('button', { name: 'Admin demo' }).click();
     await expect(page.getByRole('heading', { name: 'Balances and limits' })).toBeVisible();
 
     await page.getByLabel('Limit for south (cents)').first().fill('0');
     await page.getByRole('row', { name: /south/ }).getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByRole('status')).toHaveText('Limit updated.');
+    await expect(page.getByText('Limit updated.')).toBeVisible();
 
-    const denied = await request.post('/api/v1/executions', {
+    const denied = await request.post('http://127.0.0.1:8000/api/v1/executions', {
         headers: {
             Authorization: `Bearer ${tokens.south}`,
             'Idempotency-Key': 'playwright-deny',
@@ -38,9 +37,10 @@ test('admin cap change, denied call, ledger lookup, and reader restrictions', as
     await expect(page.getByText('$0.25')).toBeVisible();
     await expect(page.getByRole('cell', { name: 'budget_exceeded' })).toBeVisible();
 
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.getByLabel('Operator token').fill(tokens.reader);
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Reader demo' }).click();
     await expect(page.getByText('Readers can inspect balances. Only an admin can change a limit.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0);
 

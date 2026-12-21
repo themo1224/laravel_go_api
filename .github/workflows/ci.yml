@@ -4,14 +4,13 @@ on: [push, pull_request]
 permissions:
   contents: read
 
-defaults:
-  run:
-    working-directory: callcap
-
 jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: callcap
     services:
       postgres:
         image: postgres:16-alpine
@@ -48,6 +47,9 @@ jobs:
   race:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: callcap
     services:
       postgres:
         image: postgres:16-alpine
@@ -75,24 +77,29 @@ jobs:
           CGO_ENABLED: "1"
           CALLCAP_RACE_DB: postgres://callcap:local_only@127.0.0.1:55432/callcap?sslmode=disable
 
-  frontend:
+  admin:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: admin
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: callcap/package-lock.json
-      - run: npm ci
-      - run: npm run types:check
-      - run: npm run check
-      - run: npm run build
+          cache: pnpm
+          cache-dependency-path: admin/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16-alpine
@@ -110,16 +117,34 @@ jobs:
         with:
           go-version-file: callcap/go.mod
           cache-dependency-path: callcap/go.sum
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: admin/pnpm-lock.yaml
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: callcap/package-lock.json
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
+      - name: Build admin SPA
+        working-directory: admin
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Install Playwright
+        working-directory: callcap
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
       - name: Initialize clean database
+        working-directory: callcap
         run: |
           cp .env.example .env
           go run . key:generate
-      - run: npm run test:e2e
+      - name: Run reviewer journey
+        working-directory: callcap
+        run: npm run test:e2e

@@ -19,7 +19,7 @@ Readers cannot trigger recovery. Settlement stays on `executions:reconcile`. The
 
 ## Look up the receipt
 
-If a hold remains, open `/admin/executions/{id}` for the receipt status, or look up the execution ID from the 202 response:
+If a hold remains, open the execution in the admin SPA for the receipt status, or look up the execution ID from the 202 response:
 
 ```powershell
 go run . provider:lookup ex_...

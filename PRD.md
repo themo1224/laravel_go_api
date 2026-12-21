@@ -18,7 +18,7 @@ Callcap gives a SaaS team one place to authorize a tool call, reserve its maximu
 
 ## Release boundary
 
-Use one Laravel for Go application with PostgreSQL and an Inertia React admin. Ship Docker Compose and synthetic data. Each installation serves one workspace with multiple customer tenants. Start with one fixed-price tool, USD cents and calendar months in UTC.
+Use one Laravel for Go application with PostgreSQL and a separate shadcn admin SPA. Ship Docker Compose and synthetic data. Each installation serves one workspace with multiple customer tenants. Start with one fixed-price tool, USD cents and calendar months in UTC.
 
 The cap applies to calls admitted through Callcap at a known maximum price. Direct provider access, variable charges without an enforceable ceiling, recurring vendor fees and taxes fall outside the guarantee. Defer hosted billing, marketplaces, additional currencies and distributed gateways.
 

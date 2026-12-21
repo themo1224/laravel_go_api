@@ -1,23 +1,22 @@
 package bootstrap
 
 import (
+	"os"
+	"strings"
+
 	laravel "go.laravel.com"
-	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/db/sqlite"
-	"go.laravel.com/inertia"
-	"go.laravel.com/web"
+	"go.laravel.com/middleware"
 
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
-	"app/handlers/sessions"
 	"app/jobs"
 	"app/listeners"
-	"app/models"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -32,11 +31,10 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Web.Append(auth.Session[models.User]{})
-
-			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
+			m.Global.Append(middleware.HandleCORS{
+				AllowedOrigins: adminOrigins(),
+				AllowedMethods: []string{"GET", "PUT", "POST", "OPTIONS"},
+				AllowedHeaders: []string{"Authorization", "Content-Type", "Accept", "Idempotency-Key"},
 			})
 		},
 		Views: resources.Views,
@@ -55,14 +53,21 @@ func Options() laravel.Options {
 	}
 }
 
-func share(r *web.Request) (inertia.Props, error) {
-	var operator any
-	if op, ok := sessions.Current(r); ok {
-		operator = op
+func adminOrigins() []string {
+	raw := strings.TrimSpace(os.Getenv("ADMIN_ORIGINS"))
+	if raw == "" {
+		return []string{
+			"http://127.0.0.1:5173",
+			"http://localhost:5173",
+			"http://127.0.0.1:4173",
+			"http://localhost:4173",
+		}
 	}
-	return inertia.Props{
-		"name":     config.From(r).App.Name,
-		"status":   r.Session().Get("status"),
-		"operator": operator,
-	}, nil
+	var origins []string
+	for _, part := range strings.Split(raw, ",") {
+		if origin := strings.TrimSpace(part); origin != "" {
+			origins = append(origins, origin)
+		}
+	}
+	return origins
 }

@@ -19,6 +19,8 @@
 callcap/public/build
 callcap/public/hot
 callcap/bootstrap/ssr
+admin/dist
+admin/node_modules
 founder
 pitch
 *.md

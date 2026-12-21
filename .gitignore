@@ -19,6 +19,7 @@ go1.*.zip
 .env
 .env.*
 !.env.example
+!admin/.env.example
 node_modules/
 *.sqlite*
 callcap/app.exe

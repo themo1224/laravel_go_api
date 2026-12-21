@@ -6,8 +6,8 @@ import (
 	"app/tests"
 )
 
-func TestHomeRedirectsGuestsToLogin(t *testing.T) {
+func TestHomePointsAtTheAdminSPA(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/").AssertRedirect("/login")
+	client.Get("/").AssertOK().AssertJSONPath("service", "callcap")
 }

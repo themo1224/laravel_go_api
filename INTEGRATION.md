@@ -1,6 +1,6 @@
 # Callcap integration decision
 
-Keep worker API, Inertia admin and settlement in one Laravel for Go process. They share authorization rules and one PostgreSQL database. This lets a limit edit and an admission lock the same tenant and month without coordinating two services. A slow provider can still occupy application capacity. Consider separating dispatch if measured queue delays hurt API latency or provider credentials need a dedicated security boundary. Keep admission and balance ownership together and hand off committed execution IDs through a durable outbox if that happens.
+Keep the worker API, admin JSON API and settlement in one Laravel for Go process. The browser admin is a separate SPA that calls those JSON routes. They share authorization rules and one PostgreSQL database. This lets a limit edit and an admission lock the same tenant and month without coordinating two services. A slow provider can still occupy application capacity. Consider separating dispatch if measured queue delays hurt API latency or provider credentials need a dedicated security boundary. Keep admission and balance ownership together and hand off committed execution IDs through a durable outbox if that happens.
 
 ## Trust boundaries
 
@@ -8,7 +8,7 @@ Keep worker API, Inertia admin and settlement in one Laravel for Go process. The
 Worker (agent bearer key) ── HTTPS ──┐
                                      │    private database connection
                                      ├─► Laravel for Go ──► PostgreSQL
-Admin / reader (token) ──── HTTPS ───┘         │            budgets, ledger
+Admin SPA / reader (token) ─ HTTPS ──┘         │            budgets, ledger
                                                │ after commit, execution ID
                                                ▼
                                      Test provider simulator

@@ -27,6 +27,8 @@ services:
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:-}
       APP_URL: http://localhost:8000
+      ADMIN_URL: http://127.0.0.1:4173
+      ADMIN_ORIGINS: http://127.0.0.1:4173,http://localhost:4173,http://127.0.0.1:5173,http://localhost:5173
       LOG_CHANNEL: stderr
       LOG_LEVEL: info
       DATABASE_URL: postgres://callcap:local_only@postgres:5432/callcap?sslmode=disable
@@ -46,6 +48,25 @@ services:
       timeout: 3s
       retries: 20
       start_period: 25s
+
+  admin:
+    build:
+      context: .
+      dockerfile: docker/admin.Dockerfile
+      pull: false
+      args:
+        VITE_API_URL: http://127.0.0.1:8000
+    image: callcap-admin:local
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4173:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   scheduler:
     image: callcap:local

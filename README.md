@@ -2,22 +2,23 @@
 
 Callcap is a **Laravel for Go** project in development for enforcing per-tenant AI tool-call budgets.
 
-[Product requirements](PRD.md) · [0–100% engineering roadmap](PHASES.md) · [Stuck-hold recovery](RECOVERY.md) · [Benchmark](BENCHMARK.md)
+[Product requirements](PRD.md) · [0–100% engineering roadmap](PHASES.md) · [Admin SPA phases](ADMIN_PHASES.md) · [Stuck-hold recovery](RECOVERY.md) · [Benchmark](BENCHMARK.md)
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| [`callcap/`](callcap/) | The app — Laravel for Go (API, budget gate, ledger, Inertia + React admin) |
+| [`callcap/`](callcap/) | The app — Laravel for Go (API, budget gate, ledger) |
+| [`admin/`](admin/) | Browser admin — shadcn/Vite SPA talking to the JSON API |
 | [`compose.yaml`](compose.yaml) | Disposable preview stack with health checks |
-| [CI](.github/workflows/ci.yml) | Backend and frontend verification |
+| [CI](.github/workflows/ci.yml) | Backend, admin, and reviewer-journey verification |
 
-There is no separate PHP Laravel app, no separate Go gateway, and no separate admin SPA. Admin UI lives inside `callcap` (Inertia + React).
+There is no separate PHP Laravel app and no separate Go gateway. The reviewer admin is the SPA in `admin/`.
 
 ## Prerequisites
 
 - Go **1.27+**
-- Node.js 24.11+ within the 24.x line and npm
+- Node.js 24.11+ within the 24.x line, npm, and pnpm 12
 - Docker for PostgreSQL 16
 - [Laravel CLI](https://laravel.com/go/docs/installation) for the development server
 
@@ -38,23 +39,31 @@ if (!(Test-Path .env)) {
     Copy-Item .env.example .env
     go run . key:generate
 }
-npm ci
 go run . migrate
-laravel dev
+go run .
 ```
 
-Open [the sign-in page](http://127.0.0.1:8000/login). Check health at `GET /up` and the installed framework version at `GET /api/version`. Stop the server with Ctrl+C and the disposable database with `docker stop callcap-dev`.
+In a second terminal, start the admin SPA:
+
+```powershell
+cd admin
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+npx pnpm@12.23.0 install
+npx pnpm@12.23.0 dev
+```
+
+Open [the admin sign-in page](http://127.0.0.1:5173/sign-in). Check health at `GET /up` and the installed framework version at `GET /api/version`. Stop the servers with Ctrl+C and the disposable database with `docker stop callcap-dev`.
 
 ## Run with Compose
 
-From the publication root, build and start PostgreSQL, the app and the scheduler. The image builds Go from vendored modules. Migrations run before the app serves traffic. Demo data is not seeded automatically. The stack binds the admin to localhost only. Credentials below are disposable.
+From the publication root, build and start PostgreSQL, the API, the admin SPA, and the scheduler. The API image builds Go from vendored modules. The admin image builds the SPA and serves it on localhost port 4173. Migrations run before the API serves traffic. Demo data is not seeded automatically. The stack binds the API and admin to localhost only. Credentials below are disposable.
 
 ```powershell
 docker compose up --build -d
 docker compose run --rm -e CALLCAP_SEED_DEMO=1 app db:seed demo
 ```
 
-Save the four printed bearer tokens privately. Open [the sign-in page](http://127.0.0.1:8000/login). Check health at `GET /up`. The scheduler runs `executions:reconcile` every minute. Fault modes stay in tests; the running app always uses the healthy simulator.
+Save the four printed bearer tokens privately. Open [the admin sign-in page](http://127.0.0.1:4173/sign-in). Check health at `GET /up`. The scheduler runs `executions:reconcile` every minute. Fault modes stay in tests; the running app always uses the healthy simulator.
 
 Reset only disposable Compose data:
 
@@ -89,12 +98,16 @@ try { go run . db:seed demo } finally { Remove-Item Env:CALLCAP_SEED_DEMO }
 
 `db:seed demo` fails unless `CALLCAP_SEED_DEMO=1` and `APP_ENV=local`.
 
-Send `Authorization: Bearer <token>` to the worker and admin JSON APIs. Sign in to the browser admin at `/login` with the admin or reader token.
+Send `Authorization: Bearer <token>` to the worker and admin JSON APIs. Sign in to the browser admin with the admin or reader token.
 
 | Route | Access and JSON body |
 |---|---|
+| GET /api/v1/admin/me | Admin and reader can read their operator id and role. |
+| GET /api/v1/admin/balances | Admin and reader can read period balances, policy changes, and `can_edit`. |
 | GET /api/v1/admin/grants | Admin and reader can list agents and their enrich_contact grants across both tenants. |
 | PUT /api/v1/admin/grants | Admin only. Send `{"agent_id":"north-worker","tool":"enrich_contact","granted":false}`. Use true to restore access. |
+| GET /api/v1/admin/executions | Admin and reader can filter the ledger by tenant, outcome, execution ID, and page. |
+| GET /api/v1/admin/executions/{id} | Admin and reader can read one execution, its ledger movements, and a held receipt lookup. |
 | POST /api/v1/executions | North or south worker with a grant. Supply an Idempotency-Key header and `{"tool":"enrich_contact","input":{"contact_id":"demo_42"}}`. |
 | GET /api/v1/executions/{id} | The issuing worker must still have a valid key and grant. |
 | PUT /api/v1/admin/tenants/{tenant}/limit | Admin only. Send `{"limit_cents":100}` for north or south. The new limit applies this UTC month and carries forward. |
@@ -105,11 +118,15 @@ The demo provider writes independent receipts to `callcap/storage/provider.sqlit
 
 ### Review a charge in the admin
 
-After seeding, open `/login` and paste the admin or reader token. `/admin` shows period balances, `/admin/grants` shows agent grants, and `/admin/executions` filters the ledger by tenant, outcome and execution ID. Open an execution to see tenant, decision, original price, hold and settlement together. A held execution shows the receipt lookup and the next recovery step. Readers can inspect these pages and cannot change limits or grants. Admins can change a current-month limit or grant; each change records the actor, previous value and new value.
+Open the admin sign-in page and click **Admin demo** or **Reader demo** for local review. Balances shows period balances, Grants shows agent grants, and Executions filters the ledger by tenant, outcome and execution ID. Open an execution to see tenant, decision, original price, hold and settlement together. A held execution shows the receipt lookup and the next recovery step. The one-click sign-in endpoint is available only in the local environment.
 
-Run the reviewer journey from `callcap/` after `npm run build` and `npx playwright install chromium`:
+Build the SPA, then run the reviewer journey from `callcap/` after `npx playwright install chromium`:
 
 ```powershell
+cd ../admin
+npx pnpm@12.23.0 build
+cd ../callcap
+npm ci
 npm run test:e2e
 ```
 
@@ -144,9 +161,18 @@ go run . route:list
 go mod tidy -diff
 go vet ./...
 go test -count=1 ./...
-npm run types:check
-npm run check
-npm run build
+```
+
+Then from `admin/`:
+
+```bash
+npx pnpm@12.23.0 lint
+npx pnpm@12.23.0 build
+```
+
+Then from `callcap/`:
+
+```bash
 npx playwright install chromium
 npm run test:e2e
 ```
@@ -155,4 +181,4 @@ npm run test:e2e
 
 Callcap puts hard budgets, delegated permissions, and an auditable ledger on AI tool calls made on behalf of a customer tenant — so AI features cannot silently destroy SaaS margins.
 
-The publication root is this directory, alongside `callcap/` and `.github/`. Local planning notes, pitch drafts, databases and secrets stay outside the published files.
+The publication root is this directory, alongside `callcap/`, `admin/`, and `.github/`. Local planning notes, pitch drafts, databases and secrets stay outside the published files.
